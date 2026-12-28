@@ -6,8 +6,8 @@ export const SCHEMES = {
 const ACT = ['pass', 'shoot', 'lob', 'through', 'switch'];
 export class Input {
   constructor() {
-    this.down = new Set(); this.edge = {}; this.touch = { x: 0, y: 0, held: {} }; this.scheme = 'wasd'; this.pad = {}; this.active = false;
-    addEventListener('keydown', e => { if (!this.active || e.ctrlKey || e.metaKey || e.altKey) return; const S = SCHEMES[this.scheme]; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.repeat) return; this.down.add(e.code); for (const a of ACT) if (S[a].includes(e.code)) this.edge[a] = true; });
+    this.down = new Set(); this.edge = {}; this.touch = { x: 0, y: 0, held: {} }; this.scheme = 'arrows'; this.pad = {}; this.active = false;
+    addEventListener('keydown', e => { if (!this.active || e.ctrlKey || e.metaKey || e.altKey) return; if (this.scheme === 'wasd' && /^Arrow/.test(e.code)) this.onArrows?.(); const S = SCHEMES[this.scheme]; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.repeat) return; this.down.add(e.code); for (const a of ACT) if (S[a].includes(e.code)) this.edge[a] = true; });
     addEventListener('keyup', e => this.down.delete(e.code)); addEventListener('blur', () => this.clear());
   }
   clear() { this.down.clear(); this.edge = {}; this.touch.x = this.touch.y = 0; this.touch.held = {}; }

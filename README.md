@@ -14,19 +14,19 @@ A 3D soccer game for the browser. Pick one of twelve national teams and play ele
 
 Double-click `play.bat`, or run `npm start`. Both need [Node.js](https://nodejs.org) and open <http://localhost:8123>. No install step is needed to play.
 
-| Action | Keyboard | Gamepad |
-|---|---|---|
-| Run and aim | W A S D | Left stick |
-| Pass, or standing tackle | J | A |
-| Shoot (hold for power), or slide tackle | K | B |
-| Lob or cross | L | X |
-| Through ball | I | Y |
-| Switch defender | Q | Left shoulder |
-| Sprint | Shift | Right shoulder |
-| Pause | Esc | Start |
-| Change camera | C | |
+| Action | Arrow layout (default) | WASD layout | Gamepad |
+|---|---|---|---|
+| Run and aim | Arrow keys | W A S D | Left stick |
+| Pass, or standing tackle | S | J | A |
+| Shoot (hold for power), or slide tackle | D | K | B |
+| Lob or cross | A | L | X |
+| Through ball | W | I | Y |
+| Switch defender | Q | Q | Left shoulder |
+| Sprint | Shift | Shift | Right shoulder |
+| Pause | Esc | Esc | Start |
+| Change camera | C | C | |
 
-Settings has a second layout using the arrow keys. Touch screens get an on-screen stick and buttons.
+Choose the layout under Settings. Pressing an arrow key in a match also switches to the arrow layout. Touch screens get an on-screen stick and buttons.
 
 ## What is in it
 
@@ -58,7 +58,7 @@ node tools/human-test.mjs 6 normal    matches played through the human controls
 node tools/bias-test.mjs 8 plain 1    checks neither side is favoured
 ```
 
-With `npm start` running, `node tools/play-test.mjs <folder> <scenario>` drives the real game in Chrome and saves screenshots. Scenarios: `menu`, `match`, `cams`, `goal`, `sets`, `end`, `phone`.
+With `npm start` running, `node tools/play-test.mjs <folder> <scenario>` drives the real game in Chrome and saves screenshots. Scenarios: `menu`, `match`, `cams`, `goal`, `sets`, `end`, `arrows`, `phone`.
 
 ## Rebuilding the models
 
