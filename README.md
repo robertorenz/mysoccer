@@ -12,7 +12,9 @@ A 3D soccer game for the browser. Pick one of twelve national teams and play ele
 
 ## Play
 
-Double-click `play.bat`, or run `npm start`. Both need [Node.js](https://nodejs.org) and open <http://localhost:8123>. No install step is needed to play.
+**Online:** <https://robertorenz.github.io/mysoccer/>
+
+**On your computer:** double-click `play.bat`, or run `npm start`. Both need [Node.js](https://nodejs.org) and open <http://localhost:8123>. No install step is needed to play.
 
 | Action | Arrow layout (default) | WASD layout | Gamepad |
 |---|---|---|---|
