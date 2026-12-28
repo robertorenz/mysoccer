@@ -1,0 +1,5 @@
+/* Sofia Sans and Sofia Sans Extra Condensed, SIL Open Font License 1.1 */
+@font-face{font-family:"Sofia Sans";font-weight:400 800;font-display:swap;src:url(../assets/fonts/sans-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Sofia Sans";font-weight:400 800;font-display:swap;src:url(../assets/fonts/sans.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Sofia Sans Extra Condensed";font-weight:400 900;font-display:swap;src:url(../assets/fonts/xcond-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Sofia Sans Extra Condensed";font-weight:400 900;font-display:swap;src:url(../assets/fonts/xcond.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}

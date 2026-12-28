@@ -1,0 +1,6 @@
+// Dev screenshots:  node tools/shot.mjs <outDir> "<name>|<w>x<h>|<path?query>" ...   (runs all shots in one browser, in parallel tabs)
+import puppeteer from 'puppeteer-core'; import path from 'node:path';
+const [out, ...jobs] = process.argv.slice(2), base = process.env.BASE ?? 'http://localhost:8123/';
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
+let i = 0; const run = async () => { while (i < jobs.length) { const [n, s, u] = jobs[i++].split('|'), [w, h] = s.split('x').map(Number), p = await b.newPage(); p.on('console', m => /error|warn|tris/i.test(m.type() + m.text()) && console.log(n, m.text().slice(0, 400))); p.on('pageerror', e => console.log(n, 'PAGEERROR', String(e.stack ?? e).slice(0, 500))); await p.setViewport({ width: w, height: h }); await p.goto(base + u); await p.waitForFunction(() => document.title === 'ready', { timeout: 40000 }).catch(() => console.log(n, 'timeout')); await p.screenshot({ path: path.join(out, n + '.png') }); await p.close(); } };
+await Promise.all([run(), run(), run()]); await b.close();
