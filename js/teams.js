@@ -60,21 +60,28 @@ export function drawFlag(c, f, w, h) {
   if (f.bra) { R(0, 0, w, h, '#009b3a'); c.fillStyle = '#fedf00'; c.beginPath(); c.moveTo(w * .08, h / 2); c.lineTo(w / 2, h * .1); c.lineTo(w * .92, h / 2); c.lineTo(w / 2, h * .9); c.fill(); disc(w / 2, h / 2, h * .24, '#002776'); c.strokeStyle = '#fff'; c.lineWidth = h * .045; c.beginPath(); c.arc(w * .42, h * .86, h * .42, -2.05, -.95); c.stroke(); }
 }
 
-const SKIN = ['#e3b08c', '#d39c74', '#bb8159', '#99633f', '#70452c', '#4d2f1c'];
-const HAIR = ['#17120f', '#241812', '#3a2618', '#5a3a20', '#8a6234', '#b98d4e', '#3b3b3d', '#8b3f1f'];
-// [face variant, skin, style, hair colour] pools so every side has a varied squad
+// Who the players look like: [head shape 0-11, face 0-11, skin tone, hair tone]. Tones multiply the photographed colours.
+// Shapes 2, 4, 5, 6, 7 and 10 carry dark loose hair, so they are only paired with dark-haired faces.
+const PALE = [1.02, .98, .99], WARM = [.98, 1, 1.22], BROWN = [2.6, 1.9, 1.5], FAIR = [3.6, 2.7, 1.9];
 const LOOKS = {
-  latin: [[0, 1, 2, 1], [4, 2, 1, 0], [2, 3, 3, 0], [5, 4, 1, 0], [0, 2, 6, 1], [2, 2, 2, 0], [4, 1, 5, 2], [6, 3, 4, 0], [0, 1, 1, 2], [2, 3, 1, 0], [4, 2, 6, 0]],
-  euro: [[0, 0, 2, 3], [4, 0, 1, 4], [1, 5, 1, 0], [2, 2, 3, 1], [0, 0, 6, 5], [5, 4, 4, 0], [4, 1, 2, 2], [0, 0, 1, 7], [6, 3, 1, 0], [4, 0, 5, 4], [2, 1, 2, 1]],
-  africa: [[1, 5, 1, 0], [5, 5, 3, 0], [6, 4, 0, 0], [1, 4, 4, 0], [2, 4, 1, 0], [5, 5, 0, 0], [1, 5, 3, 0], [6, 5, 1, 0], [5, 4, 5, 0], [1, 5, 1, 0], [2, 4, 3, 0]],
-  asia: [[3, 1, 2, 0], [3, 0, 1, 0], [3, 2, 6, 1], [6, 2, 1, 0], [3, 1, 6, 0], [3, 1, 2, 3], [3, 0, 5, 0], [4, 1, 1, 1], [3, 2, 1, 0], [3, 1, 2, 0], [3, 0, 6, 2]],
+  latin: [[5, 5], [2, 2], [3, 3, .90], [11, 11, 1.08], [6, 6, .92], [4, 4], [0, 2], [1, 5, .94], [9, 3, .84], [7, 5], [8, 11], [0, 0, .86, .55], [10, 2, .95]],
+  euro: [[1, 1], [6, 6], [9, 9], [3, 3], [0, 0], [11, 1, 1, .5], [1, 9, .97], [5, 5, 1.12], [8, 1, .98, 1.3], [3, 6], [4, 4, 1.15], [0, 3], [9, 0, 1.02, 1.5], [11, 6, 1, 1.4], [1, 0, .95, .5], [3, 1, .97, 1.6]],
+  mixed: [[1, 1], [8, 8], [6, 6], [11, 11], [9, 9], [2, 2, .70], [3, 3], [4, 4], [0, 0], [8, 11, .55], [5, 5], [11, 8, 1.12], [1, 3], [0, 6, 1, 1.4], [4, 4, .62], [3, 1]],
+  africa: [[8, 8], [11, 8, .92], [4, 4, .55], [2, 2, .48], [0, 8, 1.12], [11, 11, .46], [8, 11, .40], [3, 8, .98], [1, 8, .86], [8, 4, .55], [4, 8, 1.05], [9, 8, 1.2], [5, 8, .95]],
+  asia: [[7, 7, WARM], [10, 10, PALE], [7, 10, .94], [10, 7, WARM], [5, 10, PALE, 1], [6, 7, [.94, .95, 1.12]], [6, 10, .92], [3, 7, WARM, BROWN], [11, 10, .95], [1, 7, WARM], [0, 10, PALE, FAIR], [8, 7, [.9, .9, 1.05]], [10, 5, 1.05]],
 };
-const REGION = { mex: 'latin', arg: 'latin', bra: 'latin', nga: 'africa', jpn: 'asia' };
+const REGION = { mex: 'latin', arg: 'latin', bra: 'latin', nga: 'africa', jpn: 'asia', fra: 'mixed', ned: 'mixed', eng: 'mixed' };
 const NUM = [1, 2, 4, 5, 3, 6, 8, 10, 7, 9, 11];
 export function squad(team) {
   const pool = LOOKS[REGION[team.id] ?? 'euro'], seed = TEAMS.indexOf(team);
   return NUM.map((number, i) => {
-    const [face, skin, style, hair] = pool[(i * 3 + seed * 2) % pool.length], r = n => { const s = Math.sin((seed * 31 + i * 17 + n) * 91.7) * 9999; return s - Math.floor(s); };
-    return { number, name: team.names[i], face, skin: SKIN[skin], skinIdx: skin, style, hair: HAIR[hair], beard: r(1) < .35 ? .35 + r(2) * .6 : r(1) < .7 ? .18 : 0, height: .965 + r(3) * .075, build: .97 + r(4) * .07, keeper: i === 0, boots: ['#f4f6f6', '#ff5a36', '#15181c', '#d7f23c', '#37b6e6'][Math.floor(r(5) * 5)] };
+    const [shape, face, tone = 1, hair = 1] = pool[(i * 5 + seed * 3) % pool.length], r = n => { const s = Math.sin((seed * 31 + i * 17 + n) * 91.7) * 9999; return s - Math.floor(s); }, k = .96 + r(1) * .08;
+    return { number, name: team.names[i], shape, face, tone: [].concat(tone, tone, tone).slice(0, 3).map(v => v * k), hair, height: .965 + r(3) * .075, build: .97 + r(4) * .07, keeper: i === 0, boots: ['#f4f6f6', '#ff5a36', '#15181c', '#d7f23c', '#37b6e6'][Math.floor(r(5) * 5)] };
   });
+}
+// faces to put forward on the menu, best first
+const FRONT = { latin: [5, 2, 11, 4, 6], euro: [9, 1, 6, 0, 3], mixed: [11, 8, 9, 2], africa: [8, 11, 2], asia: [7, 10] };
+/** the outfield player who poses for a team on the menu: a head and face photographed together, different on each side */
+export function star(team, side = 0) {
+  const s = squad(team), good = FRONT[REGION[team.id] ?? 'euro'].map(f => s.find((p, i) => i && p.shape === f && p.face === f)).filter(Boolean); return good[side % good.length] ?? s[side ? 9 : 7];
 }

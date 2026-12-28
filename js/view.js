@@ -7,7 +7,7 @@ import { createBall } from './stadium.js';
 import { squad } from './teams.js';
 
 const { HL, HW, R } = PITCH, V3 = THREE.Vector3, mix = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
-const REF = { number: '', name: '', code: '', face: 4, skin: '#c98f66', skinIdx: 2, style: 1, hair: '#241812', beard: .2, height: 1, build: 1, boots: '#15181c' }, REFKIT = { shirt: '#ffd23a', second: '#f2c422', pattern: 'plain', trim: '#15181c', num: '#15181c', shorts: '#15181c', socks: '#15181c', sockTrim: '#ffd23a', boots: '#15181c' };
+const REF = { number: '', name: '', code: '', shape: 3, face: 5, tone: 1, hair: .8, height: 1, build: 1, boots: '#15181c' }, REFKIT = { shirt: '#ffd23a', second: '#f2c422', pattern: 'plain', trim: '#15181c', num: '#15181c', shorts: '#15181c', socks: '#15181c', sockTrim: '#ffd23a', boots: '#15181c' };
 export const nextFrame = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
 
 export class MatchView {

@@ -1,7 +1,7 @@
 // Boot, menu, match loop and heads-up display.
 import * as THREE from 'three';
 import { Match, PITCH } from './sim.js';
-import { TEAMS, teamById, squad, pickKits, drawFlag } from './teams.js';
+import { TEAMS, teamById, star, pickKits, drawFlag } from './teams.js';
 import { loadPlayerAssets, createFootballer, FONT } from './player-model.js';
 import { loadAnimations, Animator } from './animator.js';
 import { Stadium, createBall } from './stadium.js';
@@ -29,7 +29,7 @@ const closeDialog = () => { if (modal.open) modal.close(); };
 modal.addEventListener('cancel', e => { e.preventDefault(); if (onEsc) { const f = onEsc; onEsc = null; closeDialog(); f(); } });
 
 // ------------------------------------------------------------------ renderer
-const QUALITY = { high: { dpr: 2, shadow: 4096, near: 17, atlas: 1024, crowd: 1 }, medium: { dpr: 1.25, shadow: 2048, near: 11, atlas: 1024, crowd: .8 }, low: { dpr: .85, shadow: 1024, near: 6, atlas: 512, crowd: .5 } };
+const QUALITY = { high: { dpr: 2, shadow: 4096, near: 60, atlas: 1024, crowd: 1 }, medium: { dpr: 1.25, shadow: 2048, near: 30, atlas: 1024, crowd: .8 }, low: { dpr: .85, shadow: 1024, near: 14, atlas: 512, crowd: .5 } };
 let renderer; const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .25, 900), sound = new Sound(), input = new Input(); let stadium, menu, game = null, quality, dprNow = 1;
 function applyQuality() { const name = prefs.graphics === 'auto' ? (coarse ? 'medium' : 'high') : prefs.graphics; quality = { ...QUALITY[name] }; dprNow = Math.min(devicePixelRatio, quality.dpr); renderer.setPixelRatio(dprNow); if (stadium) { const s = stadium.sun.shadow; if (s.mapSize.x !== quality.shadow) { s.mapSize.set(quality.shadow, quality.shadow); s.map?.dispose(); s.map = null; } } resize(); }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); menu?.frame(); } addEventListener('resize', () => renderer && resize());
@@ -51,10 +51,10 @@ class Menu {
   }
   sync() { for (const s of [0, 1]) { const t = teamById(prefs[s ? 'away' : 'home']); this['name' + s].textContent = t.name; [...this['pick' + s].children].forEach(b => { const on = b.dataset.id === t.id; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); this['rate' + s].forEach(([i, d], k) => { i.style.width = (t.rate[k] - 60) / 35 * 100 + '%'; d.textContent = t.rate[k]; }); } }
   choose(s, id) { const k = s ? 'away' : 'home', o = s ? 'home' : 'away'; if (prefs[o] === id) prefs[o] = prefs[k]; prefs[k] = id; save(); this.sync(); this.dress(); }
-  /** put the two number tens in the shirts that will actually be worn */
+  /** put one star from each side in the shirts that will actually be worn */
   dress() {
     const T = [teamById(prefs.home), teamById(prefs.away)], kits = pickKits(...T);
-    for (const s of [0, 1]) { const key = T[s].id + kits[s].shirt, old = this.men[s]; if (old?.key === key) continue; const who = { ...squad(T[s])[s ? 9 : 7], code: T[s].code, height: 1, build: 1 }, m = createFootballer(who, kits[s], { res: 2048, anisotropy: 16 }); m.root.position.set(s ? .62 : -.62, 0, 13); m.root.rotation.y = s ? -.34 : .34; const an = new Animator(m); an.time = s * 1.3 + this.t; an.setIdle(s ? 'idle' : 'proud'); an.idleMix = 1; an.update(.001, { speed: 0 }); this.group.add(m.root); old?.m.dispose(); this.men[s] = { key, m, an }; }
+    for (const s of [0, 1]) { const key = T[s].id + kits[s].shirt, old = this.men[s]; if (old?.key === key) continue; const who = { ...star(T[s], s), code: T[s].code, height: 1, build: 1 }, m = createFootballer(who, kits[s], { res: 2048, anisotropy: 16 }); m.root.position.set(s ? .62 : -.62, 0, 13); m.root.rotation.y = s ? -.34 : .34; const an = new Animator(m); an.time = s * 1.3 + this.t; an.setIdle(s ? 'idle' : 'proud'); an.idleMix = 1; an.update(.001, { speed: 0 }); this.group.add(m.root); old?.m.dispose(); this.men[s] = { key, m, an }; }
     stadium.dressCrowd(kits[0].shirt, kits[1].shirt, kits[0].trim, kits[1].trim);
   }
   show(v) { $('menu').hidden = !v; this.group.visible = v; if (v) { this.sync(); this.dress(); if (!this.grass) { stadium.tuft(0, 13.4, 5.2, coarse ? 24000 : 90000); this.grass = true; } stadium.shadowBox(9, 7); this.frame(); } if (stadium.blades) stadium.blades.visible = v; }

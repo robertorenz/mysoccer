@@ -26,7 +26,8 @@ function fk(f) {
   }
   return { R, X };
 }
-const SOLE = { foot: [[0, -0.09, -0.055], [0, -0.09, 0.05]], toe: [[0, -0.05, 0.0], [0, -0.05, 0.085]] };
+const SOLE = { foot: [-.05, .05].map(z => [0, -J[B.footL].y, z]), toe: [0, .05].map(z => [0, -J[B.toeL].y, z]) }; // stud tips below the ankle and the ball of the foot
+const SOFT = [['hips', .10], ['chest', .10], ['head', .08], ...[...'LR'].flatMap(s => [['leg' + s, .062], ['foreArm' + s, .04], ['hand' + s, .035]])].map(([n, r]) => [B[n], r]); // flesh around joints that can touch the ground
 function lowest(f) {
   const { R, X } = fk(f); let y = 1e9;
   for (const s of 'LR') for (const k of ['foot', 'toe']) for (const o of SOLE[k]) y = Math.min(y, new V3(...o).applyQuaternion(R[B[k + s]]).add(X[B[k + s]]).y);
@@ -137,6 +138,8 @@ function keyed(name, keys, opt = {}) {
   if (opt.loop) out.pop();
   // soften joints between keys
   if (opt.soft !== 0) { const src = out.slice(), m = src.length; for (let i = 0; i < m; i++) { if (!opt.loop && (i === 0 || i === m - 1)) continue; const a = src[(i + m - 1) % m], b = src[(i + 1) % m]; out[i] = blend(src[i], blend(a, b, 0.5), 0.4); } }
+  // nothing may sink into the grass while getting up: lift the frame by the deepest body part
+  for (const f of out) { const { X } = fk(f); let y = lowest(f); for (const [b, r] of SOFT) y = Math.min(y, X[b].y - r); if (y < 0) f.p.y -= y; }
   clips[name] = { fr: out, loop: !!opt.loop, dur, hit: opt.hit, hold: opt.hold };
 }
 const L = (o, d = 1) => o; // readability only
