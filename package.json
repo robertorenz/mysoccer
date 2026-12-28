@@ -6,6 +6,7 @@
   "description": "3D football match in the browser: national teams, player against computer",
   "scripts": {
     "start": "node tools/serve.mjs 8123 --open",
+    "lan": "node tools/serve.mjs 8123 --lan --open",
     "test": "node tools/sim-test.mjs 12 normal"
   },
   "devDependencies": {
