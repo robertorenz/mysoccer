@@ -27,6 +27,7 @@ A 3D soccer game for the browser. Pick one of twelve national teams and play ele
 | Sprint | Shift | Shift | Right shoulder |
 | Pause | Esc | Esc | Start |
 | Change camera | C | C | |
+| Compare upgraded and original visuals | V | V | |
 
 Choose the layout under Settings. Pressing an arrow key in a match also switches to the arrow layout. Touch screens get an on-screen stick and buttons.
 
@@ -47,6 +48,11 @@ Pausing, half-time and rematches work from either side.
 - Throw-ins, corners, goal kicks, free kicks with a wall, penalties, offside, fouls, yellow and red cards.
 - Goal replays, celebrations, a full crowd in team colours, moving nets and synthesised sound.
 - Three cameras, a radar, and automatic graphics quality.
+- Emerald and lime mown stripes with sharp lines, worn turf around the boxes, warm sun, golden hour or floodlights under a twilight sky.
+- A ring and chevron under your player, a dashed ring under the best pass target, a ball trail that heats up with speed, and a glow while you charge a shot.
+- Turf and dust on tackles, sharp turns and hard kicks, light camera shake, and a slow-motion goal beat with confetti in the scorers' colours.
+
+Press **V** at any time, or use Settings, to switch to the original visuals and back. It changes only the picture: the match engine never sees it. The slow-motion beat runs only after the ball is in, and not in two-player matches. If your system asks for reduced motion, shake and slow motion stay off.
 
 ## Code
 
@@ -56,6 +62,7 @@ Plain ES modules with no build step.
 |---|---|
 | `js/sim.js` | Match engine: ball physics, rules, team AI, keepers, human control. No rendering. |
 | `js/view.js` | Draws a match: players, ball, referee, cameras, replay |
+| `js/fx.js` | The upgraded look: colour grade, shadows, markers, trail, particles, confetti, camera feel. Reads the match, never writes to it |
 | `js/player-model.js` | Builds a footballer from one body, 12 heads and 12 faces, and paints the kit, name and number |
 | `js/animator.js` | Blends motion clips |
 | `js/stadium.js` | Pitch, goals, stands, crowd, sky, light, ball |
@@ -73,7 +80,9 @@ node tools/bias-test.mjs 8 plain 1    checks neither side is favoured
 node tools/net-test.mjs 2 60 40       two players over a simulated slow connection (seed, lag, jitter)
 ```
 
-With `npm start` running, `node tools/play-test.mjs <folder> <scenario>` drives the real game in Chrome and saves screenshots. Scenarios: `menu`, `match`, `cams`, `goal`, `sets`, `end`, `arrows`, `phone`. `node tools/duo-test.mjs <folder> <lan|net>` plays two real browsers against each other.
+With `npm start` running, `node tools/play-test.mjs <folder> <scenario>` drives the real game in Chrome and saves screenshots. Scenarios: `menu`, `match`, `cams`, `goal`, `sets`, `end`, `arrows`, `juice`, `phone`. `node tools/duo-test.mjs <folder> <lan|net>` plays two real browsers against each other.
+
+`node tools/look-test.mjs <folder> <same|speed|still>` checks the visuals: that a match ends in exactly the same state with them on or off, how long frames take, and matching stills of both looks.
 
 ## Rebuilding the models
 

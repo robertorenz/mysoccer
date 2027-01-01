@@ -1,6 +1,7 @@
 // Footballer model: one body in kit, twelve heads and twelve faces that fit any of them.
 // The kit is painted per player into the body's texture layout; folds, skin detail and laces come from shared maps.
 import * as THREE from 'three';
+import { LOOK } from './fx.js';
 
 let META, BIN, TONE, SHADE, KITN; const FACE = [], HAIR = [];
 const asset = p => new URL('../assets/' + p, import.meta.url).href;
@@ -24,19 +25,21 @@ function geometry(key, p) {
 
 // ------------------------------------------------------------------ materials
 // aux: r = ambient occlusion, g = how much of the shared detail shows, b = polished (boots), a = skin
-const patch = (mat, key, uniforms, pars, colour, rough, oneSide) => {
+// edge: colour of the rim light in the upgraded look, and w = how far the rim is darkened first (pale kits get a dark edge instead)
+const RIM = { value: new THREE.Vector4(.70, .62, .46, .3) };
+const patch = (mat, key, uniforms, pars, colour, rough, oneSide, edge = RIM) => {
   mat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, uniforms);
+    Object.assign(sh.uniforms, uniforms, { look: LOOK, edge });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aux; varying vec4 vAux;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAux = aux;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vAux;\n' + pars).replace('#include <map_fragment>', '#include <map_fragment>\n' + colour + '\ndiffuseColor.rgb *= mix(.18, 1., pow(vAux.r, 1.25));').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = ' + rough + ';');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vAux; uniform float look; uniform vec4 edge;\n' + pars).replace('#include <map_fragment>', '#include <map_fragment>\n' + colour + '\ndiffuseColor.rgb *= mix(.18, 1., pow(vAux.r, 1.25));').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = ' + rough + ';').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float rim = look * mix(.30, 1., smoothstep(5., 32., length(vViewPosition))) * pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.2); diffuseColor.rgb *= 1. - rim * edge.w; totalEmissiveRadiance += edge.rgb * rim; }');
     if (oneSide) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); // both faces of a hair card catch the same light
   }; mat.customProgramCacheKey = () => key; return mat;
 };
-const bodyMaterial = map => patch(new THREE.MeshStandardMaterial({ map, normalMap: KITN, metalness: 0, envMapIntensity: .9 }), 'body', { shade: { value: SHADE } }, 'uniform sampler2D shade;',
-  'vec3 sd = texture2D(shade, vMapUv).rgb * 1.5; diffuseColor.rgb *= mix(vec3(1.), sd * sd, vAux.g);', 'mix(mix(.86, .56, vAux.a), .34, vAux.b)');
+const bodyMaterial = (map, edge) => patch(new THREE.MeshStandardMaterial({ map, normalMap: KITN, metalness: 0, envMapIntensity: .9 }), 'body', { shade: { value: SHADE } }, 'uniform sampler2D shade;',
+  'vec3 sd = texture2D(shade, vMapUv).rgb * 1.5; diffuseColor.rgb *= mix(vec3(1.), sd * sd, vAux.g); { float kit = look * (1. - vAux.a); diffuseColor.rgb = max(mix(vec3(dot(diffuseColor.rgb, vec3(.2126, .7152, .0722))), diffuseColor.rgb, 1. + .30 * kit), 0.) * (1. + .34 * kit); }', 'mix(mix(.86, .56, vAux.a), .34, vAux.b)', false, edge);
 const headMaterial = (f, skin, hair) => patch(new THREE.MeshStandardMaterial({ map: f.map, normalMap: f.normal, metalness: 0, envMapIntensity: .9 }), 'head', { mask: { value: f.mask }, tintS: { value: skin }, tintH: { value: hair } }, 'uniform sampler2D mask; uniform vec3 tintS, tintH;',
   'vec2 mk = texture2D(mask, vMapUv).rg; diffuseColor.rgb *= mix(vec3(1.), tintS, mk.r) * mix(vec3(1.), tintH, mk.g);', 'mix(mix(.14, .54, min(1., mk.r + mk.g)), .74, mk.g)');
-const hairMaterial = (map, hair) => patch(new THREE.MeshStandardMaterial({ map, metalness: 0, side: THREE.DoubleSide, alphaTest: .4, envMapIntensity: .6 }), 'hair', { tintH: { value: hair } }, 'uniform vec3 tintH;', 'diffuseColor.rgb *= tintH;', '.8', true);
+const hairMaterial = (map, hair) => patch(new THREE.MeshStandardMaterial({ map, metalness: 0, side: THREE.DoubleSide, alphaTest: .4, envMapIntensity: .6 }), 'hair', { tintH: { value: hair } }, 'uniform vec3 tintH;', 'diffuseColor.rgb *= tintH;', '.8', true, { value: new THREE.Vector4(.16, .13, .09, 0) });
 
 // ------------------------------------------------------------------ kit painting, in the 0..1 layout of the body texture
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), gap = (a, b) => { const [x, y] = [hex(a), hex(b)]; return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
@@ -113,7 +116,8 @@ export function createFootballer(who, kit, { res = 1024, anisotropy = 8 } = {}) 
   const bones = META.joints.map((j, i) => { const b = new THREE.Bone(), p = META.parent[i], o = p < 0 ? [0, 0, 0] : META.joints[p]; b.position.set(j[0] - o[0], j[1] - o[1], j[2] - o[2]); return b; }), root = new THREE.Group(); bones.forEach((b, i) => { const p = META.parent[i]; (p < 0 ? root : bones[p]).add(b); });
   const skeleton = new THREE.Skeleton(bones, META.joints.map(j => new THREE.Matrix4().makeTranslation(-j[0], -j[1], -j[2]))), one = new THREE.Matrix4(), parts = [];
   const add = (key, p, mat) => { const g = geometry(key, p), m = new THREE.SkinnedMesh(g.full, mat); m.bind(skeleton, one); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1.9); m.castShadow = m.receiveShadow = true; root.add(m); parts.push([m, g]); return m; };
-  const mesh = who.keeper ? add('keeper', META.keeper, bodyMaterial(map)) : add('body', META.body, bodyMaterial(map)); add('h' + shape, H.head, headMaterial(f, tone, hair)); if (H.hair) add('c' + shape, H.hair, hairMaterial(HAIR[shape], hair));
+  const [r, g, b] = hex(kit.shirt), pale = Math.min(1, Math.max(0, ((r * .3 + g * .59 + b * .11) / 255 - .55) / .2)), edge = { value: new THREE.Vector4(.85, .80, .62, .3).lerp(new THREE.Vector4(.0, .012, .03, .92), pale) };
+  const mesh = who.keeper ? add('keeper', META.keeper, bodyMaterial(map, edge)) : add('body', META.body, bodyMaterial(map, edge)); add('h' + shape, H.head, headMaterial(f, tone, hair)); if (H.hair) add('c' + shape, H.hair, hairMaterial(HAIR[shape], hair));
   const hh = who.height ?? 1, bb = who.build ?? 1; root.scale.set(hh * bb, hh, hh * bb); let full = true;
   return { root, mesh, bones, who, setDetail(v) { if (v === full) return; full = v; for (const [m, g] of parts) m.geometry = v ? g.full : g.low; }, repaint(w, k) { map.image = paintKit(w, k, skin, res); map.needsUpdate = true; }, dispose() { map.dispose(); for (const [m] of parts) m.material.dispose(); skeleton.dispose(); root.removeFromParent(); } };
 }
